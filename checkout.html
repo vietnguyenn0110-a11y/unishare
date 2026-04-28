@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thanh toán - UniShare</title>
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/400.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css" rel="stylesheet">
+  <link rel="stylesheet" href="global.css">
+  <style>
+    .checkout-container {
+      max-width: 1000px;
+      margin: 30px auto 40px;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px;
+      align-items: flex-start;
+    }
+    .checkout-main {
+      flex: 2;
+      min-width: 300px;
+    }
+    .checkout-sidebar {
+      flex: 1;
+      min-width: 260px;
+      position: sticky;
+      top: 20px;
+    }
+    .card {
+      background: var(--color-bg-white);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .card-title {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-black);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--color-text-primary);
+    }
+    .user-info p {
+      margin: 4px 0;
+      font-size: var(--fs-sm);
+      color: var(--color-text-secondary);
+    }
+    .user-info strong {
+      color: var(--color-text-primary);
+    }
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-img {
+      width: 70px;
+      height: 55px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      background: #f0f0f0;
+    }
+    .item-details {
+      flex: 1;
+    }
+    .item-name {
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-base);
+      margin-bottom: 2px;
+    }
+    .item-meta {
+      font-size: var(--fs-xs);
+      color: var(--color-text-muted);
+    }
+    .item-total {
+      text-align: right;
+      font-weight: var(--fw-bold);
+    }
+    .item-total .rent {
+      font-size: var(--fs-base);
+    }
+    .item-total .deposit {
+      font-size: var(--fs-xs);
+      color: var(--color-deposit);
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--fs-sm);
+      margin-bottom: 8px;
+      color: var(--color-text-secondary);
+    }
+    .summary-line.total {
+      font-weight: var(--fw-black);
+      font-size: var(--fs-md);
+      color: var(--color-primary);
+      border-top: 1px dashed var(--color-border);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    .payment-options label {
+      display: block;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-size: var(--fs-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .payment-options input[type="radio"] {
+      margin-right: 8px;
+    }
+    .payment-options label:hover {
+      border-color: var(--color-primary);
+      background: #fff9f9;
+    }
+    .payment-options input:checked + span {
+      font-weight: var(--fw-bold);
+      color: var(--color-primary);
+    }
+    .btn-block {
+      width: 100%;
+      padding: 13px;
+      font-size: var(--fs-md);
+      font-weight: var(--fw-black);
+      margin-top: 12px;
+    }
+    .empty-message {
+      text-align: center;
+      padding: 40px;
+      color: var(--color-text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="hdr-sub">
+      <a onclick="showToast('📦 Kênh Người Cho Thuê')">Kênh Người Cho Thuê</a>
+      <a onclick="showToast('📱 Tải app')">Tải App</a>
+      <a onclick="showToast('🚚 Theo dõi đơn')">Theo dõi đơn</a>
+      <a onclick="showToast('💬 Hỗ trợ')">Hỗ trợ</a>
+    </div>
+    <div class="hdr-main">
+      <a class="logo" href="index.html">
+        <div class="logo-ic">🎒</div>
+        <div class="logo-tx">Uni<em>Share</em></div>
+      </a>
+      <div class="search" style="opacity:0.7; pointer-events:none;">
+        <input type="text" placeholder="Xác nhận đơn thuê" disabled />
+        <button class="search-btn" disabled>🔍</button>
+      </div>
+      <div class="hdr-acts">
+        <button class="btn btn-light" onclick="window.location.href='cart.html'">🛒 Giỏ hàng</button>
+        <button class="ic-btn">
+          🛒<span class="bdg" id="cartBdg">0</span>
+        </button>
+        <button class="btn btn-light" id="loginBtn" onclick="toggleDrop()">Đăng nhập</button>
+        <div class="login-drop" id="loginDrop"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="checkout-container" id="checkoutContainer">
+    <!-- JS sẽ render toàn bộ giao diện thanh toán -->
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="shared.js"></script>
+  <script>
+    (function() {
+      // 1. Lấy dữ liệu từ storage
+      const tempItem = loadData('US_CHECKOUT_TEMP');  // object hoặc null
+      const cartItems = loadData('US_CART') || [];    // mảng
+
+      let items = [];   // danh sách item hiển thị (đã map đủ thông tin)
+      let isTempFlow = false;
+
+      if (tempItem && typeof tempItem === 'object' && tempItem.id) {
+        // Luồng "Thuê ngay": chỉ có 1 sản phẩm
+        isTempFlow = true;
+        const product = _getAllProducts().find(p => p.id === tempItem.id);
+        if (product) {
+          items.push({
+            ...tempItem,
+            product: product,  // gắn object gốc để lấy thông tin nếu cần
+          });
+        }
+      } else if (cartItems.length > 0) {
+        // Luồng giỏ hàng
+        cartItems.forEach(ci => {
+          const product = _getAllProducts().find(p => p.id === ci.id);
+          if (product && product.isActive !== false) {
+            const totals = calculateTotal(product.day, ci.qty, ci.rentDays, product.dep);
+            items.push({
+              id: ci.id,
+              qty: ci.qty,
+              rentDays: ci.rentDays,
+              product: product,
+              ...totals
+            });
+          }
+        });
+      }
+
+      // 2. Nếu không có gì
+      if (items.length === 0) {
+        showToast('❌ Không có sản phẩm nào để thanh toán. Về trang chủ...');
+        setTimeout(() => { window.location.href = 'index.html'; }, 2000);
+        return;
+      }
+
+      // 3. Lấy thông tin người dùng
+      const user = checkAuth() || {
+        ten: 'Nguyễn Bảo Việt',
+        truong: 'ULIS',
+        mssv: '23010001',
+        email: 'vietnb@ulis.vnu.edu.vn'
+      };
+
+      // 4. Tính tổng tiền
+      let totalRent = 0, totalDep = 0;
+      items.forEach(item => {
+        const prod = item.product;
+        const totals = calculateTotal(prod.day, item.qty, item.rentDays, prod.dep);
+        totalRent += totals.rentTotal;
+        totalDep += totals.depositTotal;
+      });
+      const grandTotal = totalRent + totalDep;
+
+      // 5. Render giao diện
+      const container = document.getElementById('checkoutContainer');
+      let html = '';
+
+      // Cột trái: thông tin user + danh sách sản phẩm
+      html += `
+        <div class="checkout-main">
+          <div class="card">
+            <div class="card-title">👤 Thông tin sinh viên</div>
+            <div class="user-info">
+              <p><strong>Họ tên:</strong> ${user.ten}</p>
+              <p><strong>Trường:</strong> ${user.truong}</p>
+              <p><strong>MSSV:</strong> ${user.mssv}</p>
+              <p><strong>Email:</strong> ${user.email}</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">📦 Sản phẩm thuê</div>
+      `;
+
+      items.forEach(item => {
+        const prod = item.product;
+        const totals = calculateTotal(prod.day, item.qty, item.rentDays, prod.dep);
+        html += `
+          <div class="item-row">
+            <img src="${prod.img}" alt="${prod.name}" class="item-img" />
+            <div class="item-details">
+              <div class="item-name">${prod.name}</div>
+              <div class="item-meta">
+                SL: ${item.qty} | ${item.rentDays} ngày | Đơn giá: ${vnd(prod.day)}/ngày
+              </div>
+            </div>
+            <div class="item-total">
+              <div class="rent">${vnd(totals.rentTotal)}</div>
+              <div class="deposit">+ Cọc: ${vnd(totals.depositTotal)}</div>
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div></div>`;
+
+      // Cột phải: Tổng kết + thanh toán
+      html += `
+        <div class="checkout-sidebar">
+          <div class="card">
+            <div class="card-title">💰 Chi tiết thanh toán</div>
+            <div class="summary-line"><span>Tiền thuê</span><strong>${vnd(totalRent)}</strong></div>
+            <div class="summary-line"><span>Tiền cọc</span><strong>${vnd(totalDep)}</strong></div>
+            <div class="summary-line total"><span>Tổng cộng</span><strong>${vnd(grandTotal)}</strong></div>
+            <div style="font-size:var(--fs-xs); color:var(--color-text-muted); margin-top:4px;">
+              (Cọc sẽ được hoàn trả sau khi trả đồ)
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">💳 Phương thức thanh toán</div>
+            <div class="payment-options">
+              <label><input type="radio" name="payment" value="bank" checked /><span>🏦 Chuyển khoản ngân hàng</span></label>
+              <label><input type="radio" name="payment" value="cod" /><span>🤝 Thanh toán khi nhận đồ</span></label>
+              <label><input type="radio" name="payment" value="voucher" /><span>🎟️ Ví UniVoucher</span></label>
+            </div>
+            <button class="btn btn-primary btn-block" id="btnConfirm">✅ Xác nhận thuê</button>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+
+      // Cập nhật badge giỏ hàng
+      updateCartBadge();
+      if (typeof updateAuthUI === 'function') updateAuthUI();
+
+      // 6. Sự kiện xác nhận thuê
+      document.getElementById('btnConfirm').addEventListener('click', function() {
+        // Lấy phương thức thanh toán
+        const paymentRadio = document.querySelector('input[name="payment"]:checked');
+        const paymentMethod = paymentRadio ? paymentRadio.value : 'bank';
+
+        // Chuẩn bị dữ liệu đơn hàng
+        const orderItems = items.map(item => {
+          const prod = item.product;
+          const totals = calculateTotal(prod.day, item.qty, item.rentDays, prod.dep);
+          return {
+            id: prod.id,
+            name: prod.name,
+            img: prod.img,
+            day: prod.day,
+            dep: prod.dep,
+            qty: item.qty,
+            rentDays: item.rentDays,
+            rentTotal: totals.rentTotal,
+            depositTotal: totals.depositTotal
+          };
+        });
+
+        const orderData = {
+          user: {
+            ten: user.ten,
+            truong: user.truong,
+            mssv: user.mssv,
+            email: user.email
+          },
+          items: orderItems,
+          paymentMethod,
+          totalRent,
+          totalDeposit: totalDep,
+          grandTotal
+        };
+
+        // Tạo đơn hàng (hàm createOrder trong shared.js)
+        const newOrder = createOrder(orderData);
+
+        // Xóa dữ liệu tạm
+        if (isTempFlow) {
+          localStorage.removeItem('US_CHECKOUT_TEMP');
+        } else {
+          localStorage.removeItem('US_CART');
+        }
+
+        // Cập nhật badge
+        updateCartBadge();
+
+        // Thông báo thành công
+        showToast(`✅ Đơn hàng ${newOrder.orderId} đã được gửi!`);
+
+        // Chuyển hướng sau 2 giây
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 2000);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniShare – Thuê đồ sinh viên</title>
+  <!-- Fonts -->
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/400.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css" rel="stylesheet">
+  <!-- CSS dùng chung toàn dự án -->
+  <link rel="stylesheet" href="global.css">
+  <!-- Style riêng cho trang chủ -->
+  <style>
+    /* Banner */
+    .bwrap {
+      background: var(--color-bg-white);
+      padding: 12px 20px;
+    }
+    .banner {
+      border-radius: 12px;
+      height: 195px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 36px 0 44px;
+      position: relative;
+      overflow: hidden;
+    }
+    .banner-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #B83320 0%, var(--color-primary) 35%, var(--color-primary-light) 70%, var(--color-accent) 100%);
+    }
+    .banner-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.08;
+      background-image: radial-gradient(circle, #fff 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .banner-cnt {
+      position: relative;
+      z-index: 2;
+    }
+    .banner-tag {
+      background: var(--color-accent);
+      color: #333;
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-black);
+      padding: 3px 12px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .banner-h {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-black);
+      color: #fff;
+      line-height: var(--lh-tight);
+      margin-bottom: 5px;
+    }
+    .banner-p {
+      font-size: var(--fs-base);
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 16px;
+    }
+    .btn-cta {
+      background: #fff;
+      color: var(--color-primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 22px;
+      font-family: var(--font-primary);
+      font-size: var(--fs-base);
+      font-weight: var(--fw-black);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-cta:hover {
+      transform: translateY(-2px);
+      background: var(--color-primary-bg);
+    }
+    .banner-cards {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 10px;
+    }
+    .b-card {
+      width: 78px;
+      height: 78px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .b-card-ic { font-size: 28px; line-height: 1; }
+    .b-card-lb { font-size: var(--fs-xs); color: rgba(255,255,255,0.9); font-weight: var(--fw-bold); text-align: center; }
+    /* Promo bar */
+    .promo {
+      margin: 0 20px 10px;
+      background: var(--color-bg-white);
+      border-radius: var(--radius-card);
+      padding: 12px 20px;
+      display: flex;
+      border: 1px solid var(--color-border);
+    }
+    .pi {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      border-right: 1px solid var(--color-border);
+    }
+    .pi:first-child { padding-left: 0; }
+    .pi:last-child { border-right: none; }
+    .pi-ic { font-size: 22px; }
+    .pi-t strong { display: block; font-size: var(--fs-sm); font-weight: var(--fw-black); color: var(--color-text-primary); }
+    .pi-t span { font-size: var(--fs-xs); color: var(--color-text-secondary); }
+    /* Sections */
+    .sec {
+      padding: 10px 20px;
+    }
+    .sec-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .sec-ttl {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-black);
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-ttl::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      background: var(--color-primary);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .see-all {
+      font-size: var(--fs-sm);
+      color: var(--color-primary);
+      font-weight: var(--fw-bold);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    /* Categories */
+    .cats {
+      background: var(--color-bg-white);
+      margin-bottom: 10px;
+    }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+    .cat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 10px 4px;
+      background: var(--color-bg-white);
+      border-radius: 8px;
+      transition: all 0.15s;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      color: inherit;
+    }
+    .cat-item:hover {
+      border-color: var(--color-primary);
+      transform: translateY(-2px);
+    }
+    .cat-ic {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    .cat-lb {
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-bold);
+      color: var(--color-text-primary);
+      text-align: center;
+      line-height: var(--lh-base);
+    }
+    /* Product grid */
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .pcard {
+      background: var(--color-bg-white);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      transition: all 0.2s;
+      border: 1px solid var(--color-border);
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .pcard:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.13);
+      border-color: var(--color-primary);
+    }
+    .p-img {
+      position: relative;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      background: #f0f0f0;
+    }
+    .p-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .pcard:hover .p-img img { transform: scale(1.05); }
+    .p-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--color-primary);
+      color: #fff;
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-black);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .p-actions {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .p-wish,
+    .p-addcart {
+      width: 28px;
+      height: 28px;
+      background: rgba(255,255,255,0.92);
+      border: none;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      backdrop-filter: blur(2px);
+    }
+    .p-wish:hover,
+    .p-addcart:hover {
+      background: var(--color-primary-bg);
+    }
+    .p-info {
+      padding: 10px 12px 12px;
+    }
+    .p-name {
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-bold);
+      color: var(--color-text-primary);
+      line-height: var(--lh-base);
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 34px;
+    }
+    .p-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .p-amt {
+      font-size: var(--fs-lg);
+      font-weight: var(--fw-black);
+      color: var(--color-primary);
+    }
+    .p-unit {
+      font-size: var(--fs-xs);
+      color: var(--color-text-secondary);
+      font-weight: var(--fw-bold);
+    }
+    .p-dep {
+      font-size: var(--fs-xs);
+      color: var(--color-deposit);
+      background: var(--color-deposit-bg);
+      border-radius: 4px;
+      padding: 2px 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-weight: var(--fw-black);
+      margin-bottom: 8px;
+    }
+    .p-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .p-rating {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .stars {
+      color: var(--color-star);
+      font-size: var(--fs-xs);
+      letter-spacing: -1px;
+    }
+    .r-val {
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-bold);
+      color: var(--color-text-primary);
+    }
+    .r-cnt {
+      font-size: var(--fs-xs);
+      color: var(--color-text-muted);
+    }
+    .p-loc {
+      font-size: var(--fs-xs);
+      color: var(--color-text-muted);
+      max-width: 120px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    @media (max-width: 768px) {
+      .cat-grid { grid-template-columns: repeat(4, 1fr); }
+      .prod-grid { grid-template-columns: 1fr; }
+      .banner { flex-direction: column; height: auto; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="hdr-sub">
+      <a onclick="showToast('📦 Chuyển sang Kênh Người Cho Thuê...')">Kênh Người Cho Thuê</a>
+      <a onclick="showToast('📱 Tải app UniShare trên App Store / CH Play')">Tải App</a>
+      <a onclick="showToast('🚚 Nhập mã đơn hàng để theo dõi')">Theo dõi đơn</a>
+      <a onclick="showToast('💬 Liên hệ: support@unishare.vn')">Hỗ trợ</a>
+    </div>
+    <div class="hdr-main">
+      <a class="logo" href="index.html">
+        <div class="logo-ic">🎒</div>
+        <div class="logo-tx">Uni<em>Share</em></div>
+      </a>
+      <div class="search">
+        <input type="text" id="qInput" placeholder="Tìm: máy ảnh, giáo trình, lều trại, vợt cầu lông...">
+        <button class="search-btn" onclick="doSearch()">🔍</button>
+      </div>
+      <div class="hdr-acts">
+        <button class="btn btn-light" onclick="window.location.href='seller.html'">📦 Kênh Người Cho Thuê</button>
+        <button class="ic-btn" onclick="window.location.href='cart.html'">
+          🛒<span class="bdg" id="cartBdg">0</span>
+        </button>
+        <button class="btn btn-light" id="loginBtn" onclick="toggleDrop()">Đăng nhập</button>
+        <div class="login-drop" id="loginDrop"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNER -->
+  <div class="bwrap">
+    <div class="banner">
+      <div class="banner-bg"></div>
+      <div class="banner-pattern"></div>
+      <div class="banner-cnt">
+        <div class="banner-tag">✨ Nền tảng #1 cho sinh viên</div>
+        <div class="banner-h">Thuê - Cho thuê<br>Cực kỳ đơn giản</div>
+        <div class="banner-p">Tiết kiệm đến 90% chi phí • Kết nối sinh viên toàn quốc</div>
+        <button class="btn-cta" onclick="showToast('🎉 Khám phá hàng nghìn đồ cho thuê!')">Khám phá ngay →</button>
+      </div>
+      <div class="banner-cards">
+        <div class="b-card"><div class="b-card-ic">📸</div><div class="b-card-lb">Thiết bị</div></div>
+        <div class="b-card"><div class="b-card-ic">📚</div><div class="b-card-lb">Sách vở</div></div>
+        <div class="b-card"><div class="b-card-ic">🏕️</div><div class="b-card-lb">Dã ngoại</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROMO BAR -->
+  <div class="promo">
+    <div class="pi"><span class="pi-ic">🔒</span><div class="pi-t"><strong>Bảo lãnh 100%</strong><span>Cọc hoàn trả đầy đủ</span></div></div>
+    <div class="pi"><span class="pi-ic">⚡</span><div class="pi-t"><strong>Thuê trong 30 phút</strong><span>Giao nhận linh hoạt</span></div></div>
+    <div class="pi"><span class="pi-ic">💬</span><div class="pi-t"><strong>Chat trực tiếp</strong><span>Thỏa thuận dễ dàng</span></div></div>
+    <div class="pi"><span class="pi-ic">🏫</span><div class="pi-t"><strong>SV xác thực</strong><span>Cộng đồng tin cậy</span></div></div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="sec cats">
+    <div class="sec-hdr">
+      <span class="sec-ttl">Danh mục nổi bật</span>
+      <a class="see-all" onclick="showToast('📂 Xem tất cả 24 danh mục...')">Xem tất cả ›</a>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-ttl" id="prodTitle">Đồ nổi bật hôm nay</span>
+      <a class="see-all" onclick="showToast('📋 Xem tất cả sản phẩm...')">Xem tất cả ›</a>
+    </div>
+    <div class="prod-grid" id="prodGrid"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p><strong>UniShare</strong> – Nền tảng P2P cho thuê tài sản dành riêng cho sinh viên Việt Nam</p>
+    <p>© 2025 UniShare • Kết nối hơn 50.000 sinh viên tại 30+ trường đại học</p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="shared.js"></script>
+  <script>
+    /* ============================================================
+       🏠 INDEX PAGE – Render & Tương tác
+       Sử dụng các hàm từ shared.js: getPublicProducts, addToCart, toggleWish, ...
+    ============================================================ */
+    // Render danh mục
+    function renderCats() {
+      const grid = document.getElementById('catGrid');
+      grid.innerHTML = CATS.map(c => `
+        <div class="cat-item" onclick="showToast('📂 ${c.lb.replace('\n',' ')}')">
+          <div class="cat-ic" style="background:${c.bg}">
+            <span style="font-size:26px">${c.ic}</span>
+          </div>
+          <span class="cat-lb">${c.lb.replace('\n','<br>')}</span>
+        </div>
+      `).join('');
+    }
+
+    // Render danh sách sản phẩm (dùng getPublicProducts)
+    function renderProds(list) {
+      const grid = document.getElementById('prodGrid');
+      grid.innerHTML = list.map(p => {
+        const wished = isWished(p.id); // từ shared.js
+        return `
+          <div class="pcard" onclick="window.location.href='product.html?id=${p.id}'">
+            <div class="p-img">
+              <img src="${p.img}" alt="${p.name}" loading="lazy">
+              ${p.tag ? `<span class="p-tag">${p.tag}</span>` : ''}
+              <div class="p-actions">
+                <button class="p-addcart" title="Thêm vào giỏ" 
+                  onclick="event.stopPropagation(); addToCart(${p.id});">
+                  🛒
+                </button>
+                <button class="p-wish" id="w${p.id}" 
+                  onclick="event.stopPropagation(); handleToggleWish(${p.id})"
+                  style="background:${wished ? 'var(--color-primary-bg)' : 'rgba(255,255,255,0.92)'}">
+                  ${wished ? '❤️' : '♡'}
+                </button>
+              </div>
+            </div>
+            <div class="p-info">
+              <div class="p-name">${p.name}</div>
+              <div class="p-price-row">
+                <span class="p-amt">${vnd(p.day)}</span>
+                <span class="p-unit">/ ngày</span>
+              </div>
+              <div class="p-dep">🔒 Cọc: ${vnd(p.dep)}</div>
+              <div class="p-meta">
+                <div class="p-rating">
+                  <span class="stars">★★★★★</span>
+                  <span class="r-val">${p.rate}</span>
+                  <span class="r-cnt">(${p.rev})</span>
+                </div>
+                <div class="p-loc">📍 ${p.loc}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Xử lý toggle wishlist và cập nhật icon
+    window.handleToggleWish = function(id) {
+      const isNowWished = toggleWish(id); // shared.js
+      const btn = document.getElementById('w' + id);
+      if (btn) {
+        btn.textContent = isNowWished ? '❤️' : '♡';
+        btn.style.background = isNowWished ? 'var(--color-primary-bg)' : 'rgba(255,255,255,0.92)';
+      }
+      showToast(isNowWished ? '❤️ Đã thêm vào yêu thích' : '💔 Đã bỏ khỏi yêu thích');
+    };
+
+    // Tìm kiếm
+    function doSearch() {
+      const q = document.getElementById('qInput').value.trim().toLowerCase();
+      const allProds = getPublicProducts(); // quan trọng
+      const result = q ? allProds.filter(p => p.name.toLowerCase().includes(q) || p.loc.toLowerCase().includes(q)) : allProds;
+      document.getElementById('prodTitle').textContent = q ? `Kết quả cho "${q}" (${result.length})` : 'Đồ nổi bật hôm nay';
+      renderProds(result);
+      showToast(q ? `🔍 ${result.length} kết quả cho "${q}"` : 'Hiển thị tất cả sản phẩm');
+    }
+
+    // Lắng nghe phím Enter trong ô tìm kiếm
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && document.activeElement === document.getElementById('qInput')) {
+        doSearch();
+      }
+    });
+
+    // Khởi tạo
+    (function init() {
+      updateCartBadge(); // shared.js
+      updateAuthUI();    // shared.js
+      renderCats();
+      renderProds(getPublicProducts());
+    })();
+  </script>
+</body>
+</html>

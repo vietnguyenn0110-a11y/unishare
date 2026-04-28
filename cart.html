@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giỏ hàng - UniShare</title>
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/400.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css" rel="stylesheet">
+  <link rel="stylesheet" href="global.css">
+  <style>
+    .cart-container {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+    }
+    .cart-title {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-black);
+      margin-bottom: 18px;
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .empty-cart {
+      text-align: center;
+      background: white;
+      border-radius: var(--radius-card);
+      padding: 60px 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .empty-cart-ic { font-size: 48px; margin-bottom: 12px; }
+    .empty-cart p { font-size: var(--fs-md); color: var(--color-text-secondary); margin-bottom: 20px; }
+    .cart-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .cart-table th {
+      text-align: left;
+      padding: 14px 16px;
+      background: #FAFAFA;
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-sm);
+      color: var(--color-text-secondary);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .cart-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: middle;
+    }
+    .cart-item-img {
+      width: 70px;
+      height: 55px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      background: #f0f0f0;
+    }
+    .cart-item-name {
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-base);
+      margin-bottom: 2px;
+    }
+    .cart-item-loc {
+      font-size: var(--fs-xs);
+      color: var(--color-text-muted);
+    }
+    .cart-qty-control, .cart-days-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cart-qty-control button, .cart-days-control button {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--color-border);
+      background: white;
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.1s;
+    }
+    .cart-qty-control button:hover, .cart-days-control button:hover {
+      background: #f5f5f5;
+    }
+    .cart-qty-control span, .cart-days-control span {
+      min-width: 24px;
+      text-align: center;
+      font-weight: var(--fw-bold);
+    }
+    .cart-item-total {
+      text-align: right;
+    }
+    .cart-item-total .rent {
+      font-weight: var(--fw-black);
+      font-size: var(--fs-md);
+      color: var(--color-text-primary);
+    }
+    .cart-item-total .deposit {
+      font-size: var(--fs-xs);
+      color: var(--color-deposit);
+    }
+    .cart-item-remove {
+      background: none;
+      border: none;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px;
+      transition: color 0.1s;
+    }
+    .cart-item-remove:hover { color: var(--color-primary); }
+    .cart-summary {
+      background: white;
+      border-radius: var(--radius-card);
+      padding: 20px;
+      margin-top: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .summary-lines { display: flex; flex-direction: column; gap: 8px; }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 40px;
+      font-size: var(--fs-base);
+      color: var(--color-text-secondary);
+    }
+    .summary-line strong { color: var(--color-text-primary); }
+    .summary-total {
+      font-size: var(--fs-lg);
+      font-weight: var(--fw-black);
+      color: var(--color-primary);
+      margin-top: 6px;
+    }
+    .checkout-btn {
+      background: var(--color-primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px 30px;
+      font-family: var(--font-primary);
+      font-weight: var(--fw-black);
+      font-size: var(--fs-md);
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .checkout-btn:hover { background: var(--color-primary-dark); }
+    .continue-shopping {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--color-primary);
+      font-weight: var(--fw-bold);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header dùng chung -->
+  <header class="hdr">
+    <div class="hdr-sub">
+      <a onclick="showToast('📦 Chuyển sang Kênh Người Cho Thuê...')">Kênh Người Cho Thuê</a>
+      <a onclick="showToast('📱 Tải app UniShare trên App Store / CH Play')">Tải App</a>
+      <a onclick="showToast('🚚 Nhập mã đơn hàng để theo dõi')">Theo dõi đơn</a>
+      <a onclick="showToast('💬 Liên hệ: support@unishare.vn')">Hỗ trợ</a>
+    </div>
+    <div class="hdr-main">
+      <a class="logo" href="index.html">
+        <div class="logo-ic">🎒</div>
+        <div class="logo-tx">Uni<em>Share</em></div>
+      </a>
+      <div class="search" style="pointer-events: none; opacity: 0.7;">
+        <input type="text" placeholder="Tìm kiếm trong giỏ hàng..." disabled>
+        <button class="search-btn" disabled>🔍</button>
+      </div>
+      <div class="hdr-acts">
+        <button class="btn btn-light" onclick="window.location.href='index.html'">🛍 Tiếp tục thuê</button>
+        <button class="ic-btn" onclick="showToast('🛒 Giỏ hàng của bạn')">
+          🛒<span class="bdg" id="cartBdg">0</span>
+        </button>
+        <button class="btn btn-light" id="loginBtn" onclick="toggleDrop()">Đăng nhập</button>
+        <div class="login-drop" id="loginDrop"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="cart-container">
+    <h1 class="cart-title">🛒 Giỏ hàng của bạn</h1>
+    <div id="cartContent"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <footer class="footer">
+    <p><strong>UniShare</strong> – Nền tảng P2P cho thuê tài sản dành riêng cho sinh viên Việt Nam</p>
+    <p>© 2025 UniShare • Kết nối hơn 50.000 sinh viên tại 30+ trường đại học</p>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script>
+    (function() {
+      // Lấy giỏ hàng từ storage
+      let cartData = loadData('US_CART') || [];
+      const allProducts = loadData('US_PRODS') || []; // dùng tất cả sản phẩm (cả ẩn) để tra cứu
+
+      // Hàm tìm sản phẩm theo id trong allProducts
+      function findProduct(id) {
+        return allProducts.find(p => p.id === id);
+      }
+
+      // Hàm tính lại tổng tiền của một item dựa vào product và quantity/rentDays
+      function getItemTotals(product, qty, days) {
+        return calculateTotal(product.day, qty, days, product.dep);
+      }
+
+      // Render toàn bộ giỏ hàng
+      function renderCart() {
+        const container = document.getElementById('cartContent');
+        if (!cartData.length) {
+          container.innerHTML = `
+            <div class="empty-cart">
+              <div class="empty-cart-ic">🛒</div>
+              <p>Giỏ hàng của bạn đang trống.</p>
+              <a href="index.html" class="btn btn-primary" style="text-decoration:none; padding:12px 24px;">Quay lại thuê đồ</a>
+            </div>`;
+          updateSummary();
+          return;
+        }
+
+        let html = `
+          <table class="cart-table">
+            <thead>
+              <tr>
+                <th>Sản phẩm</th>
+                <th>Số ngày</th>
+                <th>Số lượng</th>
+                <th>Tổng tiền</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>`;
+
+        cartData.forEach((item, index) => {
+          const product = findProduct(item.id);
+          if (!product) return; // bỏ qua sản phẩm không có trong dữ liệu
+
+          const totals = getItemTotals(product, item.qty, item.rentDays);
+          html += `
+            <tr data-index="${index}">
+              <td>
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <img src="${product.img}" alt="${product.name}" class="cart-item-img">
+                  <div>
+                    <div class="cart-item-name">${product.name}</div>
+                    <div class="cart-item-loc">📍 ${product.loc}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="cart-days-control">
+                  <button class="btn-day-decr">−</button>
+                  <span class="rentDays">${item.rentDays}</span>
+                  <button class="btn-day-incr">+</button>
+                </div>
+              </td>
+              <td>
+                <div class="cart-qty-control">
+                  <button class="btn-qty-decr">−</button>
+                  <span class="qty">${item.qty}</span>
+                  <button class="btn-qty-incr">+</button>
+                </div>
+              </td>
+              <td class="cart-item-total">
+                <div class="rent">${vnd(totals.rentTotal)}</div>
+                <div class="deposit">+ Cọc ${vnd(totals.depositTotal)}</div>
+              </td>
+              <td>
+                <button class="cart-item-remove" title="Xóa">🗑️</button>
+              </td>
+            </tr>`;
+        });
+
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+
+        // Gắn sự kiện
+        attachEvents();
+        // Cập nhật tổng kết
+        updateSummary();
+      }
+
+      // Gắn sự kiện cho các nút tăng/giảm, xóa
+      function attachEvents() {
+        document.querySelectorAll('.cart-table tbody tr').forEach(row => {
+          const index = parseInt(row.dataset.index, 10);
+          const item = cartData[index];
+          const product = findProduct(item.id);
+          if (!product) return;
+
+          // Số ngày
+          row.querySelector('.btn-day-decr').addEventListener('click', () => {
+            if (item.rentDays > 1) {
+              item.rentDays--;
+              saveCartAndRerender();
+            }
+          });
+          row.querySelector('.btn-day-incr').addEventListener('click', () => {
+            item.rentDays++;
+            saveCartAndRerender();
+          });
+
+          // Số lượng
+          const maxStock = product.stock || 1;
+          row.querySelector('.btn-qty-decr').addEventListener('click', () => {
+            if (item.qty > 1) {
+              item.qty--;
+              saveCartAndRerender();
+            }
+          });
+          row.querySelector('.btn-qty-incr').addEventListener('click', () => {
+            if (item.qty < maxStock) {
+              item.qty++;
+              saveCartAndRerender();
+            }
+          });
+
+          // Xóa
+          row.querySelector('.cart-item-remove').addEventListener('click', () => {
+            cartData.splice(index, 1);
+            saveCartAndRerender();
+          });
+        });
+      }
+
+      function saveCartAndRerender() {
+        saveData('US_CART', cartData);
+        updateCartBadge(); // cập nhật badge ngoài header
+        renderCart();
+      }
+
+      // Tính và hiển thị tổng kết
+      function updateSummary() {
+        let summaryEl = document.getElementById('cartSummary');
+        if (!cartData.length) {
+          if (summaryEl) summaryEl.remove();
+          return;
+        }
+
+        let totalRent = 0;
+        let totalDeposit = 0;
+        cartData.forEach(item => {
+          const product = findProduct(item.id);
+          if (!product) return;
+          const totals = getItemTotals(product, item.qty, item.rentDays);
+          totalRent += totals.rentTotal;
+          totalDeposit += totals.depositTotal;
+        });
+        const grandTotal = totalRent + totalDeposit;
+
+        const summaryHTML = `
+          <div class="cart-summary" id="cartSummary">
+            <div class="summary-lines">
+              <div class="summary-line"><span>Tổng tiền thuê:</span> <strong>${vnd(totalRent)}</strong></div>
+              <div class="summary-line"><span>Tổng cọc:</span> <strong>${vnd(totalDeposit)}</strong></div>
+              <div class="summary-total">Tổng thanh toán: ${vnd(grandTotal)}</div>
+              <div style="font-size:var(--fs-xs); color:var(--color-text-muted);">(Cọc sẽ được hoàn trả sau khi trả đồ)</div>
+            </div>
+            <button class="checkout-btn" id="btnCheckout">Tiến hành thanh toán</button>
+          </div>`;
+
+        if (summaryEl) {
+          summaryEl.outerHTML = summaryHTML;
+        } else {
+          const table = document.querySelector('.cart-table');
+          if (table) table.insertAdjacentHTML('afterend', summaryHTML);
+        }
+
+        // Gắn sự kiện cho nút thanh toán
+        const checkoutBtn = document.getElementById('btnCheckout');
+        if (checkoutBtn) {
+          checkoutBtn.addEventListener('click', function() {
+            // Xóa dữ liệu checkout tạm để tránh xung đột với luồng "Thuê ngay"
+            localStorage.removeItem('US_CHECKOUT_TEMP');
+            window.location.href = 'checkout.html';
+          });
+        }
+      }
+
+      // Khởi tạo
+      updateCartBadge();
+      if (typeof updateAuthUI === 'function') updateAuthUI();
+      renderCart();
+    })();
+  </script>
+</body>
+</html>

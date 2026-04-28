@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết sản phẩm - UniShare</title>
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/400.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css" rel="stylesheet">
+  <link rel="stylesheet" href="global.css">
+  <style>
+    /* -------- PRODUCT DETAIL LAYOUT (không trùng global) -------- */
+    .product-detail-wrapper {
+      max-width: 1100px;
+      margin: 30px auto 40px;
+      padding: 0 20px;
+    }
+    .product-detail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      background: var(--color-bg-white);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .product-image {
+      flex: 1 1 45%;
+      max-width: 500px;
+      aspect-ratio: 4/3;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background: #fafafa;
+    }
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .product-info {
+      flex: 1 1 48%;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      min-width: 280px;
+    }
+    .product-name {
+      font-size: var(--fs-xl);
+      font-weight: var(--fw-black);
+      line-height: var(--lh-tight);
+      color: var(--color-text-primary);
+    }
+    .product-price {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-black);
+      color: var(--color-primary);
+    }
+    .product-price span {
+      font-size: var(--fs-base);
+      font-weight: var(--fw-bold);
+      color: var(--color-text-secondary);
+    }
+    .product-deposit {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--color-deposit-bg);
+      color: var(--color-deposit);
+      font-weight: var(--fw-black);
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      width: fit-content;
+      font-size: var(--fs-base);
+    }
+    .product-location {
+      font-size: var(--fs-md);
+      color: var(--color-text-secondary);
+    }
+    .rent-days-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0;
+    }
+    .rent-days-control label {
+      font-weight: var(--fw-bold);
+      color: var(--color-text-primary);
+    }
+    .rent-days-control input {
+      width: 80px;
+      padding: 8px 10px;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-primary);
+      font-size: var(--fs-base);
+      text-align: center;
+    }
+    .total-preview {
+      background: #FFF9F5;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: var(--fw-bold);
+    }
+    .total-preview strong {
+      font-size: var(--fs-lg);
+      color: var(--color-primary);
+    }
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: auto;
+      flex-wrap: wrap;
+    }
+    .btn-wishlist {
+      background: white;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      width: 44px;
+      height: 44px;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-wishlist:hover {
+      border-color: var(--color-primary);
+    }
+    .btn-block {
+      flex: 1;
+      padding: 12px 20px;
+      font-size: var(--fs-md);
+      font-weight: var(--fw-black);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: none;
+      font-family: var(--font-primary);
+      transition: background 0.15s;
+      text-align: center;
+    }
+    .btn-add-cart {
+      background: var(--color-primary-bg);
+      color: var(--color-primary);
+      border: 1.5px solid var(--color-primary);
+    }
+    .btn-add-cart:hover {
+      background: #FFD4CC;
+    }
+    .btn-rent-now {
+      background: var(--color-primary);
+      color: white;
+    }
+    .btn-rent-now:hover {
+      background: var(--color-primary-dark);
+    }
+    .btn-chat {
+      width: 100%;
+      margin-top: 8px;
+      background: white;
+      border: 1.5px solid var(--color-border);
+      padding: 10px;
+      font-weight: var(--fw-bold);
+      color: var(--color-text-secondary);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 0.15s;
+      font-family: var(--font-primary);
+    }
+    .btn-chat:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    /* Tabs */
+    .detail-tabs {
+      margin-top: 25px;
+      background: var(--color-bg-white);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .tab-headers {
+      display: flex;
+      border-bottom: 2px solid var(--color-border);
+      margin-bottom: 15px;
+    }
+    .tab-btn {
+      padding: 10px 25px;
+      font-family: var(--font-primary);
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-base);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      cursor: pointer;
+      color: var(--color-text-secondary);
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      color: var(--color-primary);
+      border-bottom-color: var(--color-primary);
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .review-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .review-item:last-child { border-bottom: none; }
+    .review-user {
+      font-weight: var(--fw-black);
+      margin-bottom: 4px;
+    }
+    .review-stars {
+      color: var(--color-star);
+    }
+
+    .error-message {
+      text-align: center;
+      padding: 60px 20px;
+      font-size: var(--fs-lg);
+      color: var(--color-text-muted);
+    }
+    .error-message a {
+      color: var(--color-primary);
+      font-weight: var(--fw-bold);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="hdr-sub">
+      <a onclick="showToast('📦 Kênh Người Cho Thuê')">Kênh Người Cho Thuê</a>
+      <a onclick="showToast('📱 Tải app UniShare')">Tải App</a>
+      <a onclick="showToast('🚚 Theo dõi đơn')">Theo dõi đơn</a>
+      <a onclick="showToast('💬 Hỗ trợ')">Hỗ trợ</a>
+    </div>
+    <div class="hdr-main">
+      <a class="logo" href="index.html">
+        <div class="logo-ic">🎒</div>
+        <div class="logo-tx">Uni<em>Share</em></div>
+      </a>
+      <div class="search">
+        <input type="text" id="qInput" placeholder="Tìm máy ảnh, giáo trình, lều trại...">
+        <button class="search-btn" onclick="doSearch()">🔍</button>
+      </div>
+      <div class="hdr-acts">
+        <button class="btn btn-light" onclick="window.location.href='seller.html'">📦 Kênh Cho Thuê</button>
+        <button class="ic-btn" onclick="window.location.href='cart.html'">
+          🛒<span class="bdg" id="cartBdg">0</span>
+        </button>
+        <button class="btn btn-light" id="loginBtn" onclick="toggleDrop()">Đăng nhập</button>
+        <div class="login-drop" id="loginDrop"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="product-detail-wrapper" id="productContainer"></main>
+
+  <footer class="footer">
+    <p><strong>UniShare</strong> – Nền tảng P2P cho thuê tài sản dành riêng cho sinh viên Việt Nam</p>
+    <p>© 2025 UniShare • Kết nối hơn 50.000 sinh viên tại 30+ trường đại học</p>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="shared.js"></script>
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const productId = parseInt(params.get('id'), 10);
+      const product = getProductById(productId); // từ shared.js (chỉ lấy public)
+
+      const container = document.getElementById('productContainer');
+      if (!product) {
+        container.innerHTML = `
+          <div class="error-message">
+            ❌ Sản phẩm không tồn tại hoặc đã bị gỡ.<br>
+            <a href="index.html">Quay lại trang chủ</a>
+          </div>`;
+        return;
+      }
+
+      // state
+      let rentDays = 1;
+      const calculateCurrentTotal = () => {
+        const t = calculateTotal(product.day, 1, rentDays, product.dep);
+        return { ...t, depositTotal: t.depositTotal };
+      };
+
+      const initialWished = isWished(product.id); // từ shared
+
+      // render
+      let html = `
+        <div class="product-detail">
+          <div class="product-image">
+            <img src="${product.img}" alt="${product.name}" loading="lazy">
+          </div>
+          <div class="product-info">
+            <div class="product-name">${product.name}</div>
+            <div class="product-price">${vnd(product.day)} <span>/ ngày</span></div>
+            <div class="product-deposit">🔒 Cọc: ${vnd(product.dep)}</div>
+            <div class="product-location">📍 ${product.loc}</div>
+
+            <div class="rent-days-control">
+              <label for="rentDaysInput">Số ngày thuê:</label>
+              <input type="number" id="rentDaysInput" value="1" min="1" max="30" step="1">
+            </div>
+
+            <div class="total-preview">
+              💰 Tổng dự tính: <strong id="totalDisplay">${vnd(product.day * rentDays + product.dep)}</strong>
+              <div style="font-size:var(--fs-sm); color:var(--color-text-secondary);">
+                (Bao gồm cọc hoàn trả sau khi trả đồ)
+              </div>
+            </div>
+
+            <div class="action-buttons">
+              <button class="btn-wishlist" id="btnWishlist" style="background:${initialWished ? 'var(--color-primary-bg)' : 'white'}; color:${initialWished ? 'var(--color-primary)' : '#666'};">
+                ${initialWished ? '❤️' : '♡'}
+              </button>
+              <button class="btn-block btn-add-cart" id="btnAddCart">Thêm vào giỏ</button>
+              <button class="btn-block btn-rent-now" id="btnRentNow">Thuê ngay</button>
+            </div>
+            <button class="btn-chat" id="btnChat">💬 Chat với người cho thuê</button>
+          </div>
+        </div>
+
+        <div class="detail-tabs">
+          <div class="tab-headers">
+            <button class="tab-btn active" data-tab="desc">Mô tả</button>
+            <button class="tab-btn" data-tab="reviews">Đánh giá (${product.reviews ? product.reviews.length : 0})</button>
+          </div>
+          <div class="tab-content active" id="tab-desc">
+            <p>📦 <strong>Tình trạng:</strong> Đồ còn mới 95%, đã kiểm tra hoạt động tốt.</p>
+            <p>📋 <strong>Yêu cầu:</strong> Sinh viên cần để lại CCCD/Thẻ SV khi thuê.</p>
+            <p>⏱️ <strong>Thời gian:</strong> Nhận/trả linh hoạt theo giờ hành chính.</p>
+            <p>⚠️ <strong>Lưu ý:</strong> Cọc sẽ hoàn trả sau khi kiểm tra tài sản.</p>
+          </div>
+          <div class="tab-content" id="tab-reviews">
+            ${product.reviews && product.reviews.length > 0 ? product.reviews.map(r => `
+              <div class="review-item">
+                <div class="review-user">${r.user}</div>
+                <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+                <p>${r.comment}</p>
+              </div>
+            `).join('') : '<p>Chưa có đánh giá nào.</p>'}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+
+      // DOM elements
+      const rentDaysInput = document.getElementById('rentDaysInput');
+      const totalDisplay = document.getElementById('totalDisplay');
+      const wishBtn = document.getElementById('btnWishlist');
+
+      // update total
+      function updateTotal() {
+        const t = calculateTotal(product.day, 1, rentDays, product.dep);
+        totalDisplay.textContent = vnd(t.rentTotal + t.depositTotal);
+      }
+
+      rentDaysInput.addEventListener('input', function() {
+        const val = parseInt(this.value, 10);
+        rentDays = (isNaN(val) || val < 1) ? 1 : Math.min(val, 30);
+        this.value = rentDays;
+        updateTotal();
+      });
+
+      // add to cart
+      document.getElementById('btnAddCart').addEventListener('click', () => {
+        addToCart(product.id, 1, rentDays); // shared.js
+      });
+
+      // rent now (prepare checkout)
+      document.getElementById('btnRentNow').addEventListener('click', () => {
+        prepareCheckout(product.id, 1, rentDays); // shared.js
+      });
+
+      // wishlist toggle
+      wishBtn.addEventListener('click', () => {
+        const nowWished = toggleWish(product.id);
+        wishBtn.textContent = nowWished ? '❤️' : '♡';
+        wishBtn.style.background = nowWished ? 'var(--color-primary-bg)' : 'white';
+        wishBtn.style.color = nowWished ? 'var(--color-primary)' : '#666';
+        showToast(nowWished ? '❤️ Đã thêm vào yêu thích' : '💔 Đã bỏ khỏi yêu thích');
+      });
+
+      // chat
+      document.getElementById('btnChat').addEventListener('click', () => {
+        showToast('💬 Đang kết nối đến người cho thuê... (Tính năng sắp ra mắt)');
+      });
+
+      // tabs
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabContents = document.querySelectorAll('.tab-content');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => b.classList.remove('active'));
+          tabContents.forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // search in header (giữ nguyên hành vi tìm kiếm toàn trang)
+      function doSearch() {
+        const q = document.getElementById('qInput').value.trim().toLowerCase();
+        const allProds = getPublicProducts(); // shared
+        if (!q) {
+          window.location.href = 'index.html';
+          return;
+        }
+        // chuyển về index với tham số tìm kiếm? Hoặc tìm kiếm tại product page thì không phù hợp
+        // Tạm thời chuyển về index? Đơn giản là về index và truyền query
+        window.location.href = 'index.html?q=' + encodeURIComponent(q);
+      }
+      document.getElementById('qInput')?.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') doSearch();
+      });
+
+      // cập nhật badge
+      updateCartBadge();
+      if (typeof updateAuthUI === 'function') updateAuthUI();
+    })();
+  </script>
+</body>
+</html>

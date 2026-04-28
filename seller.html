@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kênh Người Cho Thuê - UniShare</title>
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/400.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css" rel="stylesheet">
+  <link rel="stylesheet" href="global.css">
+  <style>
+    /* Seller-specific styles (không trùng global.css) */
+    .seller-container {
+      max-width: 1100px;
+      margin: 20px auto 40px;
+      padding: 0 20px;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .seller-sidebar {
+      flex: 0 0 220px;
+      background: var(--color-bg-white);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      height: fit-content;
+      position: sticky;
+      top: 20px;
+    }
+    .seller-sidebar a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--color-text-primary);
+      font-weight: var(--fw-bold);
+      text-decoration: none;
+      margin-bottom: 6px;
+      transition: background 0.15s;
+      font-size: var(--fs-sm);
+    }
+    .seller-sidebar a:hover,
+    .seller-sidebar a.active {
+      background: var(--color-primary-bg);
+      color: var(--color-primary);
+    }
+    .seller-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    .stat-card {
+      background: var(--color-bg-white);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .stat-card .label {
+      font-size: var(--fs-sm);
+      color: var(--color-text-muted);
+      margin-bottom: 6px;
+    }
+    .stat-card .value {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-black);
+      color: var(--color-primary);
+      line-height: 1.2;
+    }
+    .section-title {
+      font-size: var(--fs-lg);
+      font-weight: var(--fw-black);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--color-text-primary);
+    }
+    .product-list,
+    .order-list {
+      background: var(--color-bg-white);
+      border-radius: var(--radius-card);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .product-item,
+    .order-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .product-item:last-child,
+    .order-item:last-child {
+      border-bottom: none;
+    }
+    .product-item img {
+      width: 55px;
+      height: 42px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #f0f0f0;
+    }
+    .product-item .info {
+      flex: 1;
+    }
+    .product-item .name {
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-sm);
+    }
+    .product-item .meta {
+      font-size: var(--fs-xs);
+      color: var(--color-text-secondary);
+    }
+    .product-item .status-badge {
+      background: #f2f2f2;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: var(--fs-xs);
+      margin-left: 8px;
+    }
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-weight: var(--fw-bold);
+    }
+    .order-meta {
+      font-size: var(--fs-sm);
+      color: var(--color-text-secondary);
+    }
+    .order-amount {
+      font-weight: var(--fw-black);
+      color: var(--color-primary);
+      font-size: var(--fs-md);
+    }
+    .order-amount small {
+      font-weight: var(--fw-regular);
+      font-size: var(--fs-xs);
+      color: var(--color-text-muted);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--color-text-muted);
+    }
+    /* Modal (đã có style chung nếu cần, nhưng thêm một chút) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.show {
+      display: flex;
+    }
+    .modal {
+      background: white;
+      border-radius: var(--radius-card);
+      padding: 24px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .modal h3 {
+      margin-bottom: 16px;
+      font-weight: var(--fw-black);
+    }
+    .modal label {
+      display: block;
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-sm);
+      margin-bottom: 4px;
+    }
+    .modal input,
+    .modal select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-primary);
+      font-size: var(--fs-base);
+      margin-bottom: 12px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header giống các trang khác -->
+  <header class="hdr">
+    <div class="hdr-sub">
+      <a onclick="showToast('📦 Đang ở Kênh Người Cho Thuê')">Kênh Người Cho Thuê</a>
+      <a onclick="showToast('📱 Tải app UniShare')">Tải App</a>
+      <a onclick="showToast('🚚 Theo dõi đơn')">Theo dõi đơn</a>
+      <a onclick="showToast('💬 Hỗ trợ')">Hỗ trợ</a>
+    </div>
+    <div class="hdr-main">
+      <a class="logo" href="index.html">
+        <div class="logo-ic">🎒</div>
+        <div class="logo-tx">Uni<em>Share</em></div>
+      </a>
+      <div class="search" style="opacity:0.7; pointer-events:none;">
+        <input type="text" placeholder="Quản lý kênh cho thuê" disabled>
+        <button class="search-btn" disabled>🔍</button>
+      </div>
+      <div class="hdr-acts">
+        <button class="btn btn-light" onclick="window.location.href='index.html'">🛍 Kênh Thuê</button>
+        <button class="ic-btn" onclick="window.location.href='cart.html'">
+          🛒<span class="bdg" id="cartBdg">0</span>
+        </button>
+        <button class="btn btn-light" id="loginBtn" onclick="toggleDrop()">Đăng nhập</button>
+        <div class="login-drop" id="loginDrop"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="seller-container">
+    <!-- Sidebar -->
+    <aside class="seller-sidebar">
+      <a href="#" class="active" data-section="dashboard">📊 Dashboard</a>
+      <a href="#" data-section="products">📦 Kho đồ</a>
+      <a href="#" data-section="orders">📋 Đơn thuê</a>
+    </aside>
+
+    <!-- Nội dung chính -->
+    <main class="seller-main" id="mainContent"></main>
+  </div>
+
+  <!-- Modal thêm đồ mới -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <h3>📦 Đăng đồ mới</h3>
+      <label>Tên đồ</label>
+      <input type="text" id="newName" placeholder="Ví dụ: Lều cắm trại 2 người">
+      <label>Giá thuê / ngày (VNĐ)</label>
+      <input type="number" id="newPrice" placeholder="80000" min="1000">
+      <label>Tiền cọc (VNĐ)</label>
+      <input type="number" id="newDep" placeholder="500000" min="0">
+      <label>Danh mục</label>
+      <select id="newCat">
+        <option value="📸">📸 Máy ảnh & Thiết bị</option>
+        <option value="📚">📚 Sách & Giáo trình</option>
+        <option value="🎭">🎭 Cosplay & Phục trang</option>
+        <option value="🏕️">🏕️ Dã ngoại & Du lịch</option>
+        <option value="🏸">🏸 Thể thao & Gym</option>
+        <option value="💻">💻 Công nghệ & Điện tử</option>
+        <option value="🎮">🎮 Game & Giải trí</option>
+        <option value="🎨">🎨 Nghệ thuật & Sáng tạo</option>
+      </select>
+      <label>Link ảnh (placeholder)</label>
+      <input type="text" id="newImg" value="https://picsum.photos/400/300">
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeAddModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="submitProduct()">Đăng đồ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <footer class="footer">
+    <p><strong>UniShare</strong> – Nền tảng P2P cho thuê tài sản dành riêng cho sinh viên Việt Nam</p>
+    <p>© 2025 UniShare • Kết nối hơn 50.000 sinh viên tại 30+ trường đại học</p>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script>
+    (function() {
+      // Kiểm tra đăng nhập
+      const currentUser = checkAuth();
+      if (!currentUser) {
+        showToast('⚠️ Vui lòng đăng nhập để quản lý kênh cho thuê');
+        setTimeout(() => window.location.href = 'index.html', 1500);
+        return;
+      }
+
+      // Biến trạng thái section hiện tại
+      let currentSection = 'dashboard';
+
+      // Hàm lấy dữ liệu riêng của seller
+      function getMyProducts() {
+        return getSellerProducts(currentUser.email);
+      }
+
+      function getMyOrders() {
+        return getSellerOrders(currentUser.email);
+      }
+
+      // Hàm lấy thống kê từ shared.js
+      function getMyStats() {
+        const stats = getSellerStats(currentUser.email);
+        const myProducts = getMyProducts();
+        return {
+          totalProducts: myProducts.length,
+          totalRevenue: stats.totalRevenue,
+          totalDeposit: stats.totalDeposit,
+          orderCount: stats.orderCount
+        };
+      }
+
+      // Render dashboard
+      function renderDashboard() {
+        const stats = getMyStats();
+        return `
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="label">📦 Sản phẩm của bạn</div>
+              <div class="value">${stats.totalProducts}</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">💰 Doanh thu (chưa cọc)</div>
+              <div class="value">${vnd(stats.totalRevenue)}</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">🔒 Cọc đang giữ</div>
+              <div class="value">${vnd(stats.totalDeposit)}</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">📨 Đơn hàng</div>
+              <div class="value">${stats.orderCount}</div>
+            </div>
+          </div>
+          <div style="background:var(--color-bg-white);padding:20px;border-radius:var(--radius-card);box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+            <p>👋 Chào <strong>${currentUser.ten}</strong>, đây là kênh quản lý của riêng bạn.</p>
+            <p style="font-size:var(--fs-sm);color:var(--color-text-secondary);">Doanh thu chỉ tính các món đồ thuộc sở hữu của bạn.</p>
+          </div>
+        `;
+      }
+
+      // Render danh sách sản phẩm
+      function renderProducts() {
+        const products = getMyProducts();
+        let html = `
+          <div class="section-title">
+            <span>📦 Kho đồ (${products.length})</span>
+            <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Thêm đồ mới</button>
+          </div>
+          <div class="product-list">
+        `;
+        if (!products.length) {
+          html += `<div class="empty-state">Chưa có đồ nào. Hãy đăng đồ đầu tiên!</div>`;
+        } else {
+          products.forEach(p => {
+            html += `
+              <div class="product-item">
+                <img src="${p.img}" alt="${p.name}">
+                <div class="info">
+                  <div class="name">${p.name} ${!p.isActive ? '<span class="status-badge" style="background:#fee2e2;color:#b91c1c;">Đã ẩn</span>' : ''}</div>
+                  <div class="meta">${vnd(p.day)}/ngày · Cọc ${vnd(p.dep)} · SL: ${p.stock || 1}</div>
+                </div>
+                <button class="btn btn-ghost" onclick="handleDelete(${p.id})" title="Ẩn sản phẩm">🗑️</button>
+              </div>
+            `;
+          });
+        }
+        html += `</div>`;
+        return html;
+      }
+
+      // Render danh sách đơn hàng
+      function renderOrders() {
+        const orders = getMyOrders();
+        let html = `<div class="section-title">📋 Đơn thuê (${orders.length})</div><div class="order-list">`;
+        if (!orders.length) {
+          html += `<div class="empty-state">Chưa có ai thuê đồ của bạn.</div>`;
+        } else {
+          orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          orders.forEach(order => {
+            const yourRevenue = getSellerRevenueInOrder(order, currentUser.email);
+            const dateStr = new Date(order.createdAt).toLocaleDateString('vi-VN', {
+              year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+            html += `
+              <div class="order-item">
+                <div style="flex:1;">
+                  <div class="order-header">
+                    <span>#${order.orderId}</span>
+                    <span class="order-status" style="background:#FFF3E0;color:#E65100;padding:2px 8px;border-radius:12px;font-size:var(--fs-xs);">${order.status || 'Đang chờ'}</span>
+                  </div>
+                  <div class="order-meta">
+                    Người thuê: ${order.user?.ten || '...'} · ${dateStr}
+                  </div>
+                  <div style="margin-top:4px;font-size:var(--fs-xs);color:var(--color-text-secondary);">
+                    ${order.items ? order.items.filter(item => getMyProducts().some(p => p.id === item.id)).map(i => i.name).join(', ') : ''}
+                  </div>
+                </div>
+                <div class="order-amount">
+                  ${vnd(yourRevenue)} <small>(Phần của bạn)</small>
+                </div>
+              </div>
+            `;
+          });
+        }
+        html += `</div>`;
+        return html;
+      }
+
+      // Hàm chọn nội dung theo section
+      function renderContent() {
+        const main = document.getElementById('mainContent');
+        switch (currentSection) {
+          case 'dashboard':
+            main.innerHTML = renderDashboard();
+            break;
+          case 'products':
+            main.innerHTML = renderProducts();
+            break;
+          case 'orders':
+            main.innerHTML = renderOrders();
+            break;
+        }
+      }
+
+      // Xử lý xóa sản phẩm (soft delete)
+      window.handleDelete = function(id) {
+        if (confirm('Bạn có chắc muốn ẩn sản phẩm này?')) {
+          deleteProduct(id); // Gọi từ shared.js
+          renderContent();   // Cập nhật giao diện
+        }
+      };
+
+      // Điều hướng sidebar
+      document.querySelectorAll('.seller-sidebar a').forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          document.querySelectorAll('.seller-sidebar a').forEach(l => l.classList.remove('active'));
+          this.classList.add('active');
+          currentSection = this.dataset.section;
+          renderContent();
+        });
+      });
+
+      // Modal thêm đồ
+      window.openAddModal = function() {
+        document.getElementById('addModal').classList.add('show');
+      };
+      window.closeAddModal = function() {
+        document.getElementById('addModal').classList.remove('show');
+      };
+      window.submitProduct = function() {
+        const name = document.getElementById('newName').value.trim();
+        const day = parseInt(document.getElementById('newPrice').value);
+        const dep = parseInt(document.getElementById('newDep').value);
+        const category = document.getElementById('newCat').value;
+        const img = document.getElementById('newImg').value.trim();
+        if (!name || isNaN(day) || isNaN(dep)) {
+          showToast('❌ Vui lòng nhập đầy đủ thông tin');
+          return;
+        }
+        const newProd = addProduct({ name, day, dep, category, img });
+        if (newProd) {
+          closeAddModal();
+          // Reset form
+          document.getElementById('newName').value = '';
+          document.getElementById('newPrice').value = '';
+          document.getElementById('newDep').value = '';
+          document.getElementById('newImg').value = 'https://picsum.photos/400/300';
+          renderContent(); // Cập nhật lại danh sách
+        }
+      };
+
+      // Khởi tạo
+      updateCartBadge();
+      updateAuthUI();
+      renderContent();
+    })();
+  </script>
+</body>
+</html>

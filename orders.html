@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đơn hàng của tôi - UniShare</title>
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/400.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css" rel="stylesheet">
+  <link rel="stylesheet" href="global.css">
+  <style>
+    .orders-container {
+      max-width: 900px;
+      margin: 30px auto 40px;
+      padding: 0 20px;
+    }
+    .orders-title {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-black);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--color-text-primary);
+    }
+    .order-card {
+      background: var(--color-bg-white);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .order-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .order-id {
+      font-weight: var(--fw-black);
+      color: var(--color-primary);
+      font-size: var(--fs-md);
+    }
+    .order-date {
+      font-size: var(--fs-xs);
+      color: var(--color-text-muted);
+    }
+    .order-status {
+      display: inline-block;
+      background: #FFF3E0;
+      color: #E65100;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-bold);
+      margin-bottom: 8px;
+    }
+    .order-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: baseline;
+      border-top: 1px dashed var(--color-border);
+      margin-top: 10px;
+      padding-top: 10px;
+    }
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .summary-label {
+      font-size: var(--fs-xs);
+      color: var(--color-text-muted);
+    }
+    .summary-value {
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-base);
+    }
+    .summary-value.deposit {
+      color: var(--color-deposit);
+    }
+    .summary-value.total {
+      color: var(--color-primary);
+      font-weight: var(--fw-black);
+      font-size: var(--fs-md);
+    }
+    .order-items {
+      display: none;
+      margin-top: 10px;
+    }
+    .order-card.open .order-items {
+      display: block;
+    }
+    .order-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .order-item:last-child {
+      border-bottom: none;
+    }
+    .order-item img {
+      width: 50px;
+      height: 40px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #f0f0f0;
+    }
+    .order-item-details {
+      flex: 1;
+    }
+    .order-item-name {
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-sm);
+    }
+    .order-item-meta {
+      font-size: var(--fs-xs);
+      color: var(--color-text-secondary);
+    }
+    .empty-orders {
+      text-align: center;
+      background: var(--color-bg-white);
+      border-radius: var(--radius-card);
+      padding: 60px 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .empty-orders p {
+      font-size: var(--fs-md);
+      color: var(--color-text-secondary);
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="hdr-sub">
+      <a onclick="showToast('📦 Chuyển sang Kênh Người Cho Thuê...')">Kênh Người Cho Thuê</a>
+      <a onclick="showToast('📱 Tải app UniShare')">Tải App</a>
+      <a onclick="showToast('🚚 Theo dõi đơn')">Theo dõi đơn</a>
+      <a onclick="showToast('💬 Liên hệ hỗ trợ')">Hỗ trợ</a>
+    </div>
+    <div class="hdr-main">
+      <a class="logo" href="index.html">
+        <div class="logo-ic">🎒</div>
+        <div class="logo-tx">Uni<em>Share</em></div>
+      </a>
+      <div class="search" style="opacity:0.7; pointer-events:none;">
+        <input type="text" placeholder="Lịch sử đơn hàng" disabled>
+        <button class="search-btn" disabled>🔍</button>
+      </div>
+      <div class="hdr-acts">
+        <button class="btn btn-light" onclick="window.location.href='index.html'">🛍 Tiếp tục thuê</button>
+        <button class="ic-btn" onclick="window.location.href='cart.html'">
+          🛒<span class="bdg" id="cartBdg">0</span>
+        </button>
+        <button class="btn btn-light" id="loginBtn" onclick="toggleDrop()">Đăng nhập</button>
+        <div class="login-drop" id="loginDrop"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="orders-container">
+    <h1 class="orders-title">📋 Đơn hàng của tôi</h1>
+    <div id="ordersList"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <footer class="footer">
+    <p><strong>UniShare</strong> – Nền tảng P2P cho thuê tài sản dành riêng cho sinh viên Việt Nam</p>
+    <p>© 2025 UniShare • Kết nối hơn 50.000 sinh viên tại 30+ trường đại học</p>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script>
+    (function() {
+      const currentUser = checkAuth();
+      if (!currentUser) {
+        showToast('⚠️ Vui lòng đăng nhập để xem đơn hàng');
+        setTimeout(() => window.location.href = 'index.html', 1500);
+        return;
+      }
+
+      const allOrders = getOrders();
+      // Lọc đơn hàng của người dùng hiện tại dựa trên email
+      const myOrders = allOrders.filter(order => order.user && order.user.email === currentUser.email);
+
+      const container = document.getElementById('ordersList');
+
+      if (!myOrders.length) {
+        container.innerHTML = `
+          <div class="empty-orders">
+            <p>Bạn chưa có giao dịch nào.</p>
+            <a href="index.html" class="btn btn-primary" style="text-decoration:none; padding: 12px 24px;">Đi thuê đồ ngay</a>
+          </div>`;
+        return;
+      }
+
+      // Sắp xếp mới nhất lên đầu
+      myOrders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      let html = '';
+      myOrders.forEach(order => {
+        const dateObj = new Date(order.createdAt);
+        const dateStr = dateObj.toLocaleDateString('vi-VN', {
+          year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        const totalRent = order.totalRent || 0;
+        const totalDep = order.totalDeposit || 0;
+        const grandTotal = order.grandTotal || (totalRent + totalDep);
+
+        html += `
+          <div class="order-card" onclick="this.classList.toggle('open')">
+            <div class="order-header">
+              <span class="order-id">#${order.orderId}</span>
+              <span class="order-date">${dateStr}</span>
+            </div>
+            <span class="order-status">${order.status || 'Đang chờ nhận đồ'}</span>
+            <div class="order-summary">
+              <div class="summary-item">
+                <span class="summary-label">Tiền thuê</span>
+                <span class="summary-value">${vnd(totalRent)}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Tiền cọc</span>
+                <span class="summary-value deposit">${vnd(totalDep)}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Tổng thanh toán</span>
+                <span class="summary-value total">${vnd(grandTotal)}</span>
+              </div>
+            </div>
+            <div class="order-items">
+              ${order.items.map(item => {
+                const itemRent = item.rentTotal || (item.day * item.qty * item.rentDays) || 0;
+                const itemDep = item.depositTotal || (item.dep * item.qty) || 0;
+                return `
+                  <div class="order-item">
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="order-item-details">
+                      <div class="order-item-name">${item.name}</div>
+                      <div class="order-item-meta">
+                        SL: ${item.qty} | ${item.rentDays} ngày | Thuê: ${vnd(itemRent)} | Cọc: ${vnd(itemDep)}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    })();
+  </script>
+</body>
+</html>
